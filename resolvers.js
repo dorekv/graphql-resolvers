@@ -6,7 +6,7 @@ export const resolvers = {
             const { oldestFirst, count } = args;
             const order = oldestFirst ? "" : "ORDER by id DESC";
             const limit = count ? `LIMIT ${count}` : "";
-            const posts = db.prepare(`SELECT * FROM posts`).all();
+            const posts = db.prepare(`SELECT * FROM posts ${order} ${limit}`).all(); // redo ${order} ${limit} as unsafe  
             return posts;
         },
         post: (_, args) => {
@@ -17,9 +17,13 @@ export const resolvers = {
     },
 
     Post: {
-        comments: (parent) => {
+        comments: (parent, args) => {
             console.log(parent.id);
-            const comments = db.prepare(`SELECT * FROM comments WHERE postId = ?`).all(parent.id);            
+
+            const { oldestFirst, count } = args;
+            const order = oldestFirst ? "" : "ORDER by id DESC";
+            const limit = count ? `LIMIT ${count}` : "";
+            const comments = db.prepare(`SELECT * FROM comments WHERE postId = ? ${order} ${limit}`).all(parent.id); // redo ${order} ${limit} as unsafe     
             return comments;
         },
         commentsCount: (parent) => {

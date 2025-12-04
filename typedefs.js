@@ -1,6 +1,6 @@
 export const typeDefs = `#graphql
     type Query {
-        posts(oldestFirst: Boolean, count: Int!): [Post],
+        posts(oldestFirst: Boolean, count: Int): [Post],
         post(id: Int!): Post
     }
 
@@ -9,7 +9,7 @@ export const typeDefs = `#graphql
         title: String
         author: String,
         text: String,
-        comments: [Comment],
+        comments (oldestFirst: Boolean, count: Int): [Comment],
         commentsCount: Int
     }
 
