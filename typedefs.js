@@ -4,6 +4,25 @@ export const typeDefs = `#graphql
         post(id: Int!): Post
     }
 
+    type Mutation {
+        createPost (newPostInput: NewPostInput!): Post,
+        editPost (editPostInput: EditPostInput!): Post,
+        deletePost (id: Int!): Boolean
+    }
+
+    input NewPostInput {
+        title: String!,
+        author: String!,
+        text: String!
+    }
+
+    input EditPostInput {
+        id: Int!,
+        title: String,
+        author: String,
+        text: String
+    }
+
     type Post {
         id: Int
         title: String

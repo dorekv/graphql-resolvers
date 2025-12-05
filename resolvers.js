@@ -16,6 +16,23 @@ export const resolvers = {
         }
     },
 
+    Mutation: {
+        createPost: (_, {newPostInput: { title, author, text }}) => {
+            const post = db.prepare(`INSERT INTO posts (title, author, text) VALUES (?, ?, ?) RETURNING *`).get(title, author, text);
+            return post;
+        },
+        editPost: (_ , {editPostInput: {id, title, author, text} }) => {
+            const post = db.prepare(`UPDATE posts SET title = ?, author = ?, text = ? WHERE id = ? RETURNING *`).get(title, author, text, id);
+            return post;
+        },
+        deletePost: (_, {id}) => {
+            const result = db.prepare(`DELETE FROM posts WHERE id = ?`).run(id);
+            console.log(result);
+            console.log(result.changes > 0);
+            return result.changes > 0;
+        }
+    },
+
     Post: {
         comments: (parent, args) => {
             console.log(parent.id);
