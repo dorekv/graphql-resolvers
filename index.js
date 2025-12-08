@@ -3,6 +3,8 @@ import { typeDefs } from "./typedefs.js";
 import { resolvers } from "./resolvers.js";
 import { startStandaloneServer } from "@apollo/server/standalone";
 
+import db from "./db.js"
+
 const server = new ApolloServer({
   typeDefs,
   resolvers,
@@ -11,6 +13,13 @@ const server = new ApolloServer({
 
 const { url } = await startStandaloneServer(server, {
   listen: { port: process.env.PORT},
+
+  context: ({req}) => {
+    const token = req.headers.authorization || '';
+    const user = { name: "Demo User" }; // getUser(token);
+
+    return { db, user };
+  }
 });
 
 console.log(`🚀 GraphQL Server is running at: ${url}`);

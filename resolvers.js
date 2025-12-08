@@ -1,32 +1,52 @@
-import db from './db.js';
+//import db from './db.js';
 
 export const resolvers = { 
     Query: {
-        posts: (_, args) => {
+        posts: (_, args, context) => {
+            console.log(context.user);
+
             const { oldestFirst, count } = args;
             const order = oldestFirst ? "" : "ORDER by id DESC";
             const limit = count ? `LIMIT ${count}` : "";
-            const posts = db.prepare(`SELECT * FROM posts ${order} ${limit}`).all(); // redo ${order} ${limit} as unsafe  
+            const posts = context.db
+                .prepare(`SELECT * FROM posts ${order} ${limit}`)
+                .all(); // redo ${order} ${limit} as unsafe
+
             return posts;
         },
-        post: (_, args) => {
+
+        post: (_, args, context) => {
             const { id } = args;
-            const post = db.prepare(`SELECT * FROM posts WHERE id = @id`).get({ id });
+            const post = context.db
+                .prepare(`SELECT * FROM posts WHERE id = @id`)
+                .get({ id });
+
             return post;
         }
     },
 
     Mutation: {
-        createPost: (_, {newPostInput: { title, author, text }}) => {
-            const post = db.prepare(`INSERT INTO posts (title, author, text) VALUES (?, ?, ?) RETURNING *`).get(title, author, text);
+        createPost: (_, {newPostInput: { title, author, text }}, context) => {
+            const post = context.db
+                .prepare(`INSERT INTO posts (title, author, text) VALUES (?, ?, ?) RETURNING *`)
+                .get(title, author, text);
+
             return post;
         },
-        editPost: (_ , {editPostInput: {id, title, author, text} }) => {
-            const post = db.prepare(`UPDATE posts SET title = ?, author = ?, text = ? WHERE id = ? RETURNING *`).get(title, author, text, id);
+
+        editPost: (_ , {editPostInput: {id, title, author, text} }, context) => {
+            const post = context.db
+                .prepare(`UPDATE posts SET title = ?, author = ?, text = ? WHERE id = ? RETURNING *`)
+                .get(title, author, text, id);
+
             return post;
         },
-        deletePost: (_, {id}) => {
-            const result = db.prepare(`DELETE FROM posts WHERE id = ?`).run(id);
+
+        deletePost: (_, {id}, context) => {
+            const result = context.db
+                .prepare(`DELETE FROM posts WHERE id = ?`)
+                .run(id);
+
             console.log(result);
             console.log(result.changes > 0);
             return result.changes > 0;
@@ -34,17 +54,23 @@ export const resolvers = {
     },
 
     Post: {
-        comments: (parent, args) => {
+        comments: (parent, args, context) => {
             console.log(parent.id);
 
             const { oldestFirst, count } = args;
             const order = oldestFirst ? "" : "ORDER by id DESC";
             const limit = count ? `LIMIT ${count}` : "";
-            const comments = db.prepare(`SELECT * FROM comments WHERE postId = ? ${order} ${limit}`).all(parent.id); // redo ${order} ${limit} as unsafe     
+            const comments = context.db
+                .prepare(`SELECT * FROM comments WHERE postId = ? ${order} ${limit}`)
+                .all(parent.id); // redo ${order} ${limit} as unsafe
+
             return comments;
         },
-        commentsCount: (parent) => {
-            const { commentsCount } = db.prepare(`SELECT COUNT(*) as commentsCount FROM comments WHERE postId = ?`).get(parent.id);
+        commentsCount: (parent, _, context) => {
+            const { commentsCount } = context.db
+                .prepare(`SELECT COUNT(*) as commentsCount FROM comments WHERE postId = ?`)
+                .get(parent.id);
+
             return commentsCount;
         }
     }
