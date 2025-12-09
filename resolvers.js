@@ -22,6 +22,12 @@ export const resolvers = {
                 .get({ id });
 
             return post;
+        },
+        comments: (_, { ids },context ) => {
+            const comments = context.db
+                .prepare(`SELECT * FROM comments WHERE id IN (${ids.join(", ")})`)
+                .all();   
+            return comments;
         }
     },
 
@@ -72,6 +78,19 @@ export const resolvers = {
                 .get(parent.id);
 
             return commentsCount;
+        }
+    },
+    Comment: {
+        post: (parent, _, context) => {
+            const cash = context.cash
+            const sql = `SELECT * FROM posts WHERE id = ${parent.postId}`;
+
+            if (!cash.has(sql)) {
+                const post = context.db.prepare(sql).get();
+                cash.set(sql, post);
+            }
+            
+            return cash.get(sql);
         }
     }
 };

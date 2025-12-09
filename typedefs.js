@@ -1,7 +1,8 @@
 export const typeDefs = `#graphql
     type Query {
         posts(oldestFirst: Boolean, count: Int): [Post],
-        post(id: Int!): Post
+        post(id: [Int!]!): Post,
+        comments (ids: [Int!]!): [Comment]
     }
 
     type Mutation {
@@ -34,7 +35,8 @@ export const typeDefs = `#graphql
 
     type Comment {
         id: Int,
-        postId: Int,
-        text: String
+        # postId: Int,
+        text: String,
+        post: Post
     }       
 `;

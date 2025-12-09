@@ -17,8 +17,9 @@ const { url } = await startStandaloneServer(server, {
   context: ({req}) => {
     const token = req.headers.authorization || '';
     const user = { name: "Demo User" }; // getUser(token);
+    const cash = new Map();
 
-    return { db, user };
+    return { db, user, cash };
   }
 });
 
