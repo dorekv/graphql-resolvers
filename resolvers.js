@@ -2,8 +2,9 @@
 
 export const resolvers = { 
     Query: {
-        posts: (_, args, context) => {
-            console.log(context.user);
+        posts: (_, args, context, info) => {
+            console.log(info.path);
+            //console.log(context.user);
 
             const { oldestFirst, count } = args;
             const order = oldestFirst ? "" : "ORDER by id DESC";
@@ -15,7 +16,10 @@ export const resolvers = {
             return posts;
         },
 
-        post: (_, args, context) => {
+        post: (_, args, context, info) => {
+            console.log("Resolving: ", info.parentType.name, ".", info.fieldName); // loging resolver info
+            console.log(info.fieldNodes[0].selectionSet.selections.map(field => field.name.value)); // loging requested fields
+
             const { id } = args;
             const post = context.db
                 .prepare(`SELECT * FROM posts WHERE id = @id`)
@@ -81,7 +85,9 @@ export const resolvers = {
         }
     },
     Comment: {
-        post: (parent, _, context) => {
+        post: (parent, _, context, info) => {
+            console.log(info.returnType);
+
             const cash = context.cash
             const sql = `SELECT * FROM posts WHERE id = ${parent.postId}`;
 
