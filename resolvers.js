@@ -32,6 +32,12 @@ export const resolvers = {
                 .prepare(`SELECT * FROM comments WHERE id IN (${ids.join(", ")})`)
                 .all();   
             return comments;
+        },
+        users: (_, __, context) => {
+            const users = context.db
+                .prepare(`SELECT * FROM users`)
+                .all();   
+            return users;
         }
     },
 
@@ -90,6 +96,38 @@ export const resolvers = {
 
             const cash = context.cash
             const sql = `SELECT * FROM posts WHERE id = ${parent.postId}`;
+
+            if (!cash.has(sql)) {
+                const post = context.db.prepare(sql).get();
+                cash.set(sql, post);
+            }
+            
+            return cash.get(sql);
+        },
+        user: (parent, _, context) => {
+            const user = context.db
+                .prepare(`SELECT * FROM users WHERE id = ?`)
+                .get(parent.userId);       
+            return user;
+        }
+    },
+
+    User: {
+        __resolveType: (obj) => {
+            const userTypes = {
+                BEGGINER: "BeginnerUser",
+                ADVANCED: "AdvancedUser",
+                EXPERT: "ExpertUser"
+            }
+
+            return userTypes[obj.type] || null; 
+        },
+        
+
+        comment: (parent, _, context) => {
+            const cash = context.cash
+            const sql = `SELECT * FROM comments WHERE id = ${parent.id}`;
+
 
             if (!cash.has(sql)) {
                 const post = context.db.prepare(sql).get();

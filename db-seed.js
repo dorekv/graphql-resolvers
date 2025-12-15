@@ -1,19 +1,24 @@
 import db from  "./db.js";
-import { posts, comments } from "./db-data.js";
+import { posts, users, comments} from "./db-data.js";
 
 const postInserts = posts
     .map(( { title, author, text } ) => `('${title}', '${author}', '${text}')`)
     .join(", ");
 
+const userInserts = users
+    .map(( { name, type } ) => `('${name}', '${type}')`)
+    .join(", ");
+
 const commentInserts = comments
-    .map(( { postId, text } ) => `(${postId}, '${text}')`)
+    .map(( { postId, userId, text } ) => `(${postId}, ${userId}, '${text}')`)
     .join(", ");
 
 const sql = `
     BEGIN;  
 
     INSERT INTO posts (title, author, text) VALUES ${postInserts};
-    INSERT INTO comments (postId, text) VALUES ${commentInserts};       
+    INSERT INTO users (name, type) VALUES ${userInserts};
+    INSERT INTO comments (postId, userId, text) VALUES ${commentInserts};       
 
     COMMIT;
 `;

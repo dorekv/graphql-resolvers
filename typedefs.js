@@ -2,7 +2,8 @@ export const typeDefs = `#graphql
     type Query {
         posts(oldestFirst: Boolean, count: Int): [Post],
         post(id: Int!): Post,
-        comments (ids: [Int!]!): [Comment]
+        comments (ids: [Int!]!): [Comment],
+        users: [User]
     }
 
     type Mutation {
@@ -35,8 +36,46 @@ export const typeDefs = `#graphql
 
     type Comment {
         id: Int,
-        # postId: Int,
+        user: User,
         text: String,
-        post: Post
-    }       
+        post: Post,
+        users (userId: Int): User # need for reference to the child object
+    }
+
+    interface User {
+        id: Int,
+        name: String,
+        comment: Comment  # need for reference to the parent object,
+        type: UserTypes
+    }   
+
+    type BeginnerUser implements User { 
+        id: Int,
+        name: String,
+        comment: Comment,
+        type: UserTypes
+    }
+
+    type AdvancedUser implements User { 
+        id: Int,
+        name: String,
+        comment: Comment,
+        type: UserTypes,
+        discout: Float
+    }
+
+    type ExpertUser implements User { 
+        id: Int,
+        name: String,
+        comment: Comment,
+        type: UserTypes,
+        discout: Float,
+        specialOffer: Boolean
+    }   
+
+    enum UserTypes{
+        BEGGINER,
+        ADVANCED,
+        EXPERT
+    }
 `;
